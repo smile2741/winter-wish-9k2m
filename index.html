@@ -2742,6 +2742,7 @@ body.drawer-open .polaroid:nth-child(n+5){animation-delay:.64s}
       lbZoom = Math.max(1, Math.min(4, lbGest.z0 * (d / lbGest.d)));
       lbX = lbGest.x0 + ((a.x + b.x) / 2 - lbGest.mx);
       lbY = lbGest.y0 + ((a.y + b.y) / 2 - lbGest.my);
+      if (lbZoom <= 1) { lbX = 0; lbY = 0; }
       applyLb();
       return;
     }
@@ -2791,10 +2792,13 @@ body.drawer-open .polaroid:nth-child(n+5){animation-delay:.64s}
     lbPtr = null;
     el.lbImg.classList.remove('dragging');
   });
-  el.lightbox.addEventListener('wheel', (e) => {
-    if (el.lightbox.hidden) return;
+  // 滚轮缩放挂在 document 上：鼠标停在大图、黑底、说明文字上都能生效
+  document.addEventListener('wheel', (e) => {
+    if (el.lightbox.hidden || !e.deltaY) return;
     e.preventDefault();
     lbZoom = Math.max(1, Math.min(4, lbZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+    // 缩回原始大小时把偏移清掉，否则图会停在拖走的位置上
+    if (lbZoom <= 1) { lbX = 0; lbY = 0; }
     applyLb();
   }, { passive: false });
 
